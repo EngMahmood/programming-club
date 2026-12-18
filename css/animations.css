@@ -1,0 +1,45 @@
+:root {
+  --club-accent: #4caf50;
+  --club-ease: 0.3s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+nav a {
+  position: relative;
+  transition: color var(--club-ease);
+}
+
+nav a::after {
+  content: "";
+  display: block;
+  height: 2px;
+  background: var(--club-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--club-ease);
+}
+
+nav a:hover::after {
+  transform: scaleX(1);
+}
+
+main section,
+article {
+  animation: fadeInUp 0.6s ease both;
+}
+
+main section:hover,
+article:hover {
+  transform: translateY(-3px);
+  transition: transform var(--club-ease);
+}
