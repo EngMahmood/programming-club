@@ -1,0 +1,26 @@
+:root {
+  --bs-primary: #1a237e;
+  --bs-primary-rgb: 26, 35, 126;
+  --bs-border-radius: 12px;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.btn-primary {
+  --bs-btn-bg: #1a237e;
+  --bs-btn-border-color: #1a237e;
+  --bs-btn-hover-bg: #111859;
+  --bs-btn-hover-border-color: #111859;
+}
+
+.carousel-item img {
+  height: 400px;
+  object-fit: cover;
+}
+
+.album-card img {
+  height: 200px;
+  object-fit: cover;
+}
