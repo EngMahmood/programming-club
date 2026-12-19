@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معرض الصور | نادي البرمجة الجامعي</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="css/gallery.css">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="index.html">نادي البرمجة الجامعي</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#galleryNav" aria-controls="galleryNav" aria-expanded="false" aria-label="تبديل القائمة">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="galleryNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">الرئيسية</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">عن النادي</a></li>
+          <li class="nav-item"><a class="nav-link" href="workshops.html">الورشات</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">الأخبار</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="gallery.html">المعرض</a></li>
+          <li class="nav-item"><a class="nav-link" href="register.html">التسجيل</a></li>
+        </ul>
+        <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#sharePhotoModal">
+          شارك صورك
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-5">
+    <div class="alert alert-info alert-dismissible fade show mb-4" role="alert">
+      تمت إضافة صور اختتام الهاكاثون وورشات الفصل الحالي إلى المعرض.
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="إغلاق"></button>
+    </div>
+
+    <div class="text-center mb-4">
+      <h1 class="fw-bold text-primary">معرض صور النادي</h1>
+      <p class="text-muted">لقطات من فعاليات، ورشات، ومشاريع أعضاء النادي</p>
+    </div>
+
+    <div id="galleryCarousel" class="carousel slide mb-5 shadow-sm rounded overflow-hidden" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#galleryCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="شريحة 1"></button>
+        <button type="button" data-bs-target="#galleryCarousel" data-bs-slide-to="1" aria-label="شريحة 2"></button>
+        <button type="button" data-bs-target="#galleryCarousel" data-bs-slide-to="2" aria-label="شريحة 3"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80" class="d-block w-100" alt="ورشة برمجة جماعية">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded p-2">
+            <h5>ورشة تطوير الويب</h5>
+            <p class="mb-0">تطبيق عملي لبناء صفحات متجاوبة</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80" class="d-block w-100" alt="الهاكاثون الجامعي">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded p-2">
+            <h5>الهاكاثون السنوي</h5>
+            <p class="mb-0">24 ساعة من البرمجة والعمل الجماعي</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80" class="d-block w-100" alt="اجتماع فرق المشاريع">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded p-2">
+            <h5>فرق المشاريع</h5>
+            <p class="mb-0">مراجعة الأفكار والحلول التقنية</p>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#galleryCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">السابق</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#galleryCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">التالي</span>
+      </button>
+    </div>
+
+    <h2 class="h4 fw-bold mb-3">الألبومات</h2>
+    <div class="row g-4 mb-5 album-card">
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="ألبوم الورشات">
+          <div class="card-body">
+            <h5 class="card-title">ورشات HTML &amp; CSS</h5>
+            <p class="card-text text-muted small">تغطية مصورة للجلسات العملية في مختبرات الكلية.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0">
+            <small class="text-muted">12 صورة</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="ألبوم الهاكاثون">
+          <div class="card-body">
+            <h5 class="card-title">هاكاثون البرمجة</h5>
+            <p class="card-text text-muted small">لحظات العمل الجماعي وعرض المشاريع أمام لجنة التحكيم.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0">
+            <small class="text-muted">18 صورة</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="ألبوم اللقاءات">
+          <div class="card-body">
+            <h5 class="card-title">لقاءات الأعضاء</h5>
+            <p class="card-text text-muted small">صور من اللقاء التعريفي وتكريم المشاركين.</p>
+          </div>
+          <div class="card-footer bg-white border-0 pt-0">
+            <small class="text-muted">9 صور</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav aria-label="ترقيم صفحات المعرض" class="mb-5">
+      <ul class="pagination justify-content-center">
+        <li class="page-item disabled"><a class="page-link" href="#">السابق</a></li>
+        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+        <li class="page-item"><a class="page-link" href="#">2</a></li>
+        <li class="page-item"><a class="page-link" href="#">3</a></li>
+        <li class="page-item"><a class="page-link" href="#">التالي</a></li>
+      </ul>
+    </nav>
+
+    <section class="mb-4">
+      <h2 class="h4 fw-bold mb-3">أسئلة شائعة حول المعرض</h2>
+      <div class="accordion" id="galleryFaq">
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+              كيف يمكنني مشاركة صور من فعالية؟
+            </button>
+          </h2>
+          <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#galleryFaq">
+            <div class="accordion-body">
+              اضغط على زر "شارك صورك" في الشريط العلوي، ثم املأ بيانات الألبوم وأرفق رابط الصورة أو الملف.
+            </div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+              هل تظهر الصور مباشرة بعد الإرسال؟
+            </button>
+          </h2>
+          <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#galleryFaq">
+            <div class="accordion-body">
+              تتم مراجعة الصور من قبل لجنة الإعلام في النادي قبل إضافتها إلى الألبوم المناسب.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="sharePhotoModal" tabindex="-1" aria-labelledby="sharePhotoModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="sharePhotoModalLabel">مشاركة صورة جديدة</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+        </div>
+        <form>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="senderName" class="form-label">الاسم</label>
+              <input type="text" class="form-control" id="senderName" placeholder="اسمك الكامل" required>
+            </div>
+            <div class="mb-3">
+              <label for="albumSelect" class="form-label">الألبوم</label>
+              <select class="form-select" id="albumSelect">
+                <option>ورشات HTML &amp; CSS</option>
+                <option>هاكاثون البرمجة</option>
+                <option>لقاءات الأعضاء</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="photoDesc" class="form-label">وصف الصورة</label>
+              <textarea class="form-control" id="photoDesc" rows="3" placeholder="اكتب وصفاً مختصراً..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+            <button type="submit" class="btn btn-primary">إرسال</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-dark text-light py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <small>&copy; 2026 نادي البرمجة الجامعي. جميع الحقوق محفوظة.</small>
+      <a href="index.html" class="text-warning text-decoration-none small">العودة إلى الرئيسية</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
