@@ -1,4 +1,4 @@
- console.log("calculator loaded");
+console.log("calculator loaded");
 
 const POINTS_PER_HOUR = 10;
 const WORKSHOP_BONUS = 20;
@@ -51,6 +51,26 @@ function getNextCertificate(rate) {
 
 function describeWorkshop({ title, level, attendedHours, maxHours }) {
   return `${title} (${getLevelName(level)}): ${attendedHours} / ${maxHours} ساعة`;
+}
+
+function renderBreakdownRows(results) {
+  const tbody = document.getElementById("breakdown-body");
+  const template = document.getElementById("breakdown-row-template");
+  if (!tbody || !template) return;
+
+  tbody.textContent = "";
+
+  for (const item of results) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    const cells = row.querySelectorAll("td");
+    if (cells.length >= 4) {
+      cells[0].textContent = item.title;
+      cells[1].textContent = getLevelName(item.level);
+      cells[2].textContent = `${item.attendedHours} / ${item.maxHours}`;
+      cells[3].textContent = item.attendedHours === item.maxHours ? "مكتملة" : "قيد المتابعة";
+    }
+    tbody.append(row);
+  }
 }
 
 function calculate() {
@@ -108,12 +128,34 @@ function calculate() {
   document.getElementById("certificate-level").textContent = certificate;
   document.getElementById("result-message").textContent = message;
 
+  const progressBar = document.getElementById("progress-bar");
+  if (progressBar) {
+    progressBar.style.width = `${Math.min(Math.max(attendanceRate, 0), 100)}%`;
+  }
+
+  const resultCard = document.querySelector(".result-card");
+  if (resultCard) {
+    resultCard.classList.remove("tier-gold", "tier-silver", "tier-bronze");
+    if (certificate === "ذهبية") resultCard.classList.add("tier-gold");
+    else if (certificate === "فضية") resultCard.classList.add("tier-silver");
+    else if (certificate === "برونزية") resultCard.classList.add("tier-bronze");
+  }
+
+  renderBreakdownRows(results);
+
   console.group(`ملخص ${firstName}`);
   results.forEach((item) => console.log(describeWorkshop(item)));
   console.groupEnd();
+}
+
+const calcForm = document.getElementById("calc-form");
+if (calcForm) {
+  calcForm.addEventListener("input", calculate);
 }
 
 const calcBtn = document.getElementById("calc-btn");
 if (calcBtn) {
   calcBtn.addEventListener("click", calculate);
 }
+
+calculate();
