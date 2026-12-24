@@ -1,66 +1,240 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>التسجيل | نادي البرمجة الجامعي</title>
-  <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/animations.css">
-</head>
-<body>
-  <a href="#main" class="skip-link">تخطى إلى المحتوى الرئيسي</a>
+<?php
+session_start();
 
-  <header id="top">
-    <a href="index.html">
-      <img src="images/logo.png" alt="شعار النادي" width="80" height="80">
-      <span>نادي البرمجة الجامعي</span>
-    </a>
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/registration.php';
+require_once __DIR__ . '/config/db.php';
 
-    <nav aria-label="القائمة الرئيسية">
-      <ul>
-        <li><a href="index.html">الرئيسية</a></li>
-        <li><a href="about.html">عن النادي</a></li>
-        <li><a href="workshops.html">الورشات</a></li>
-        <li><a href="register.html" aria-current="page">التسجيل</a></li>
-        <li><a href="news.html">الأخبار</a></li>
-        <li><a href="gallery.html">المعرض</a></li>
-        <li><a href="tools.html">الأدوات</a></li>
-      </ul>
-    </nav>
-  </header>
+if (isset($_GET['forget'])) {
+    setcookie('club_first_name', '', time() - 3600, '/');
+    header('Location: register.php');
+    exit;
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$pageTitle = 'التسجيل';
+$currentPage = 'register.php';
+
+$workshopsStmt = $pdo->query('SELECT id, slug, title FROM workshops ORDER BY id');
+$workshopsList = $workshopsStmt->fetchAll();
+$allowedWorkshopIds = array_column($workshopsList, 'slug');
+
+$allowedMajors = [];
+foreach ($majors as $group => $items) {
+    foreach ($items as $code => $label) {
+        $allowedMajors[] = $code;
+    }
+}
+
+$values = [
+    'full_name' => '',
+    'student_id' => '',
+    'email' => '',
+    'phone' => '',
+    'birth_date' => '',
+    'major' => '',
+    'year' => '1',
+    'workshops' => [],
+    'fav_lang' => '',
+    'github' => '',
+    'hours' => '6',
+    'team_size' => '3',
+    'badge_color' => '#1e3a8a',
+    'reason' => '',
+    'pledge' => '',
+];
+
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $token = $_POST['csrf_token'] ?? '';
+    if (!hash_equals($_SESSION['csrf_token'], $token)) {
+        $errors['form'] = 'طلب غير صالح، يرجى إعادة المحاولة.';
+    }
+
+    foreach ($values as $key => $default) {
+        if ($key === 'workshops') {
+            $values['workshops'] = isset($_POST['workshops']) && is_array($_POST['workshops'])
+                ? $_POST['workshops']
+                : [];
+        } else {
+            $values[$key] = trim($_POST[$key] ?? '');
+        }
+    }
+
+    if ($values['full_name'] === '') {
+        $errors['full_name'] = 'الاسم الكامل مطلوب.';
+    } elseif (mb_strlen($values['full_name']) < 6 || mb_strlen($values['full_name']) > 50) {
+        $errors['full_name'] = 'الاسم يجب أن يكون بين 6 و50 حرفاً.';
+    }
+
+    if ($values['student_id'] === '') {
+        $errors['student_id'] = 'الرقم الجامعي مطلوب.';
+    } elseif (!preg_match('/^[0-9]{9}$/', $values['student_id'])) {
+        $errors['student_id'] = 'الرقم الجامعي يجب أن يتكون من 9 أرقام بالضبط.';
+    } else {
+        $stmt = $pdo->prepare('SELECT id FROM members WHERE student_id = ?');
+        $stmt->execute([$values['student_id']]);
+        if ($stmt->fetchColumn()) {
+            $errors['student_id'] = 'هذا الرقم الجامعي مسجل في النادي من قبل.';
+        }
+    }
+
+    if ($values['email'] === '') {
+        $errors['email'] = 'البريد الإلكتروني مطلوب.';
+    } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'صيغة البريد الإلكتروني غير صحيحة.';
+    } else {
+        $stmt = $pdo->prepare('SELECT id FROM members WHERE email = ?');
+        $stmt->execute([$values['email']]);
+        if ($stmt->fetchColumn()) {
+            $errors['email'] = 'هذا البريد الإلكتروني مسجل في النادي من قبل.';
+        }
+    }
+
+    if ($values['phone'] !== '' && !preg_match('/^[0-9]{3}-[0-9]{3}-[0-9]{4}$/', $values['phone'])) {
+        $errors['phone'] = 'أدخل الرقم بالصيغة: 059-123-4567';
+    }
+
+    if (!in_array($values['major'], $allowedMajors, true)) {
+        $errors['major'] = 'يرجى اختيار تخصص صحيح من القائمة.';
+    }
+
+    if (!array_key_exists($values['year'], $years)) {
+        $errors['year'] = 'يرجى اختيار سنة دراسية صحيحة.';
+    }
+
+    foreach ($values['workshops'] as $w) {
+        if (!in_array($w, $allowedWorkshopIds, true)) {
+            $errors['workshops'] = 'إحدى الورشات المختارة غير صالحة.';
+            break;
+        }
+    }
+
+    if ($values['github'] !== '' && !str_starts_with($values['github'], 'https://github.com/')) {
+        $errors['github'] = 'رابط GitHub يجب أن يبدأ بـ https://github.com/';
+    }
+
+    $hoursNum = (int) $values['hours'];
+    if ($hoursNum < 1 || $hoursNum > 15) {
+        $errors['hours'] = 'عدد الساعات يجب أن يكون بين 1 و15.';
+    }
+
+    if ($values['reason'] !== '') {
+        $len = mb_strlen($values['reason']);
+        if ($len < 20 || $len > 500) {
+            $errors['reason'] = 'السبب يجب أن يكون بين 20 و500 حرف.';
+        }
+    }
+
+    if ($values['pledge'] !== 'yes') {
+        $errors['pledge'] = 'يجب الموافقة على التعهد للمتابعة.';
+    }
+
+    $avatarPath = null;
+    if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
+            $errors['avatar'] = 'حدث خطأ أثناء رفع الصورة.';
+        } elseif ($_FILES['avatar']['size'] > 2 * 1024 * 1024) {
+            $errors['avatar'] = 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت.';
+        } else {
+            $imgInfo = getimagesize($_FILES['avatar']['tmp_name']);
+            if ($imgInfo === false) {
+                $errors['avatar'] = 'الملف المرفوع ليس صورة صالحة.';
+            } else {
+                $ext = match ($imgInfo['mime']) {
+                    'image/jpeg' => 'jpg',
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                    default => '',
+                };
+                if ($ext === '') {
+                    $errors['avatar'] = 'الصيغ المسموحة فقط: JPG, PNG, WEBP.';
+                } else {
+                    $fileName = uniqid('avatar_', true) . '.' . $ext;
+                    $dest = __DIR__ . '/uploads/' . $fileName;
+                    if (move_uploaded_file($_FILES['avatar']['tmp_name'], $dest)) {
+                        $avatarPath = 'uploads/' . $fileName;
+                    } else {
+                        $errors['avatar'] = 'تعذر حفظ الصورة.';
+                    }
+                }
+            }
+        }
+    }
+
+    if (empty($errors)) {
+        $registration = new Registration($values, $avatarPath);
+        $memberId = $registration->save($pdo);
+
+        $_SESSION['member_id'] = $memberId;
+        setcookie('club_first_name', $registration->firstName(), time() + (30 * 24 * 60 * 60), '/');
+
+        header('Location: welcome.php');
+        exit;
+    }
+}
+
+$welcomeBackName = $_COOKIE['club_first_name'] ?? '';
+
+include __DIR__ . '/includes/header.php';
+?>
 
   <main id="main">
     <h1>استمارة الانتساب إلى النادي</h1>
     <p>يرجى تعبئة البيانات التالية للانضمام إلى النادي. الحقول المعلمة بعلامة (*) إجبارية.</p>
 
-    <!-- action: صفحة استقبال البيانات، method: طريقة الإرسال GET لعرض البيانات في الرابط -->
-    <form action="thanks.html" method="get" class="form-grid">
+    <?php if ($welcomeBackName !== ''): ?>
+      <p>أهلاً بعودتك يا <strong><?= e($welcomeBackName) ?></strong>. <a href="register.php?forget=1">ليس أنا</a></p>
+    <?php endif; ?>
+
+    <?php if (!empty($errors)): ?>
+      <div class="field-error" role="alert">
+        <?php if (isset($errors['form'])): ?>
+          <p><?= e($errors['form']) ?></p>
+        <?php else: ?>
+          <p>يرجى تصحيح <?= count($errors) ?> <?= count($errors) === 1 ? 'حقل يحتاج' : 'حقول تحتاج' ?> إلى مراجعة.</p>
+        <?php endif; ?>
+      </div>
+    <?php endif; ?>
+
+    <form action="register.php" method="post" enctype="multipart/form-data" class="form-grid" novalidate>
+      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
+
       <fieldset>
         <legend>البيانات الشخصية</legend>
 
         <p>
           <label for="full-name">الاسم الكامل *:</label><br>
-          <input type="text" id="full-name" name="full_name" placeholder="أدخل اسمك الرباعي" required minlength="6" maxlength="50" autofocus>
+          <input type="text" id="full-name" name="full_name" value="<?= e($values['full_name']) ?>" placeholder="أدخل اسمك الرباعي" <?= invalidAttr('full_name', $errors) ?>>
+          <?= fieldError('full_name', $errors) ?>
         </p>
 
         <p>
           <label for="student-id">الرقم الجامعي *:</label><br>
-          <input type="text" id="student-id" name="student_id" placeholder="مثال: 120260123" required pattern="[0-9]{9}" title="يجب إدخال الرقم الجامعي مكوناً من 9 أرقام بالضبط">
+          <input type="text" id="student-id" name="student_id" value="<?= e($values['student_id']) ?>" placeholder="مثال: 120260123" <?= invalidAttr('student_id', $errors) ?>>
+          <?= fieldError('student_id', $errors) ?>
         </p>
 
         <p>
           <label for="email">البريد الإلكتروني *:</label><br>
-          <input type="email" id="email" name="email" dir="ltr" placeholder="name@university.edu" required>
+          <input type="email" id="email" name="email" dir="ltr" value="<?= e($values['email']) ?>" placeholder="name@university.edu" <?= invalidAttr('email', $errors) ?>>
+          <?= fieldError('email', $errors) ?>
         </p>
 
         <p>
-          <label for="phone">رقم الجوال *:</label><br>
-          <input type="tel" id="phone" name="phone" dir="ltr" placeholder="059-123-4567" required pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" title="أدخل الرقم بالصيغة: 059-123-4567">
+          <label for="phone">رقم الجوال:</label><br>
+          <input type="tel" id="phone" name="phone" dir="ltr" value="<?= e($values['phone']) ?>" placeholder="059-123-4567" <?= invalidAttr('phone', $errors) ?>>
+          <?= fieldError('phone', $errors) ?>
         </p>
 
         <p>
           <label for="birth-date">تاريخ الميلاد:</label><br>
-          <input type="date" id="birth-date" name="birth_date" min="1995-01-01" max="2009-12-31">
+          <input type="date" id="birth-date" name="birth_date" value="<?= e($values['birth_date']) ?>" min="1995-01-01" max="2009-12-31">
         </p>
       </fieldset>
 
@@ -69,31 +243,33 @@
 
         <p>
           <label for="major">التخصص الجامعي *:</label><br>
-          <select id="major" name="major" required>
+          <select id="major" name="major" <?= invalidAttr('major', $errors) ?>>
             <option value="">-- اختر التخصص --</option>
-            <optgroup label="الحوسبة وتقنية المعلومات">
-              <option value="cs">علوم الحاسوب</option>
-              <option value="se">هندسة البرمجيات</option>
-              <option value="it">تكنولوجيا المعلومات</option>
-            </optgroup>
-            <optgroup label="الهندسة">
-              <option value="ce">هندسة الحاسوب</option>
-              <option value="ee">هندسة الاتصالات</option>
-            </optgroup>
+            <?php foreach ($majors as $group => $items): ?>
+              <optgroup label="<?= e($group) ?>">
+                <?php foreach ($items as $code => $label): ?>
+                  <option value="<?= e($code) ?>" <?= selected($values['major'], $code) ?>><?= e($label) ?></option>
+                <?php endforeach; ?>
+              </optgroup>
+            <?php endforeach; ?>
           </select>
+          <?= fieldError('major', $errors) ?>
         </p>
 
         <fieldset>
           <legend>السنة الدراسية</legend>
-          <label><input type="radio" name="year" value="1" checked> السنة الأولى</label><br>
-          <label><input type="radio" name="year" value="2"> السنة الثانية</label><br>
-          <label><input type="radio" name="year" value="3"> السنة الثالثة</label><br>
-          <label><input type="radio" name="year" value="4"> السنة الرابعة فأكثر</label>
+          <?php foreach ($years as $val => $label): ?>
+            <label>
+              <input type="radio" name="year" value="<?= e((string) $val) ?>" <?= checked($values['year'], (string) $val) ?>>
+              <?= e($label) ?>
+            </label><br>
+          <?php endforeach; ?>
+          <?= fieldError('year', $errors) ?>
         </fieldset>
 
         <p>
           <label for="semester">الفصل الدراسي:</label><br>
-          <input type="text" id="semester" name="semester" value="الأول 2026-2027" readonly>
+          <input type="text" id="semester" name="semester" value="<?= e(CURRENT_SEMESTER) ?>" readonly>
         </p>
       </fieldset>
 
@@ -101,14 +277,17 @@
         <legend>الورشات والاهتمامات</legend>
 
         <p>الورشات التي ترغب بحضورها:</p>
-        <label><input type="checkbox" name="workshops" value="html-css" checked> أساسيات HTML و CSS</label><br>
-        <label><input type="checkbox" name="workshops" value="layout"> تخطيط الصفحات بـ Flexbox و Grid</label><br>
-        <label><input type="checkbox" name="workshops" value="git"> أساسيات Git و GitHub</label><br>
-        <label><input type="checkbox" name="workshops" value="js"> مقدمة في جافا سكريبت</label>
+        <?php foreach ($workshopsList as $w): ?>
+          <label>
+            <input type="checkbox" name="workshops[]" value="<?= e($w['slug']) ?>" <?= checkedInArray($w['slug'], $values['workshops']) ?>>
+            <?= e($w['title']) ?>
+          </label><br>
+        <?php endforeach; ?>
+        <?= fieldError('workshops', $errors) ?>
 
         <p>
           <label for="fav-lang">لغة البرمجة المفضلة:</label><br>
-          <input type="text" id="fav-lang" name="fav_lang" list="languages-list" placeholder="اختر أو اكتب لغة">
+          <input type="text" id="fav-lang" name="fav_lang" value="<?= e($values['fav_lang']) ?>" list="languages-list" placeholder="اختر أو اكتب لغة">
           <datalist id="languages-list">
             <option value="Python">
             <option value="JavaScript">
@@ -120,22 +299,24 @@
 
         <p>
           <label for="github">رابط حساب GitHub:</label><br>
-          <input type="url" id="github" name="github" dir="ltr" placeholder="https://github.com/username">
+          <input type="url" id="github" name="github" dir="ltr" value="<?= e($values['github']) ?>" placeholder="https://github.com/username" <?= invalidAttr('github', $errors) ?>>
+          <?= fieldError('github', $errors) ?>
         </p>
 
         <p>
-          <label for="hours">ساعات التفرغ الأسبوعية (2 - 15):</label><br>
-          <input type="range" id="hours" name="hours" min="2" max="15" step="1" value="6">
+          <label for="hours">ساعات التفرغ الأسبوعية (1 - 15):</label><br>
+          <input type="range" id="hours" name="hours" min="1" max="15" step="1" value="<?= e($values['hours']) ?>">
+          <?= fieldError('hours', $errors) ?>
         </p>
 
         <p>
           <label for="team-size">حجم الفريق المفضل:</label><br>
-          <input type="number" id="team-size" name="team_size" min="1" max="5" value="3">
+          <input type="number" id="team-size" name="team_size" min="1" max="5" value="<?= e($values['team_size']) ?>">
         </p>
 
         <p>
           <label for="badge-color">لون البطاقة التعريفية المفضل:</label><br>
-          <input type="color" id="badge-color" name="badge_color" value="#1e3a8a">
+          <input type="color" id="badge-color" name="badge_color" value="<?= e($values['badge_color']) ?>">
         </p>
       </fieldset>
 
@@ -144,19 +325,22 @@
 
         <p>
           <label for="reason">سبب الانضمام للنادي:</label><br>
-          <textarea id="reason" name="reason" rows="4" cols="35" placeholder="حدثنا باختصار عن اهتماماتك وأهدافك..."></textarea>
+          <textarea id="reason" name="reason" rows="4" cols="35" placeholder="حدثنا باختصار عن اهتماماتك وأهدافك..." <?= invalidAttr('reason', $errors) ?>><?= e($values['reason']) ?></textarea>
+          <?= fieldError('reason', $errors) ?>
         </p>
 
         <p>
           <label for="avatar">صورة شخصية للعضوية:</label><br>
-          <input type="file" id="avatar" name="avatar" accept="image/*">
+          <input type="file" id="avatar" name="avatar" accept="image/*" <?= invalidAttr('avatar', $errors) ?>>
+          <?= fieldError('avatar', $errors) ?>
         </p>
 
         <p>
           <label>
-            <input type="checkbox" name="pledge" value="yes" required>
+            <input type="checkbox" name="pledge" value="yes" <?= checked($values['pledge'], 'yes') ?>>
             أتعهد بالالتزام بقوانين النادي وحضور الورشات المسجل بها *
           </label>
+          <?= fieldError('pledge', $errors) ?>
         </p>
 
         <input type="hidden" name="source" value="website-form">
@@ -169,12 +353,5 @@
     </form>
   </main>
 
-  <footer>
-    <address>
-      التواصل: مبنى المختبرات - <a href="mailto:mbmmahmood09@gmail.com">mbmmahmood09@gmail.com</a>
-    </address>
-    <p class="copyright"><small>&copy; نادي البرمجة الجامعي</small></p>
-    <a href="#top">العودة إلى الأعلى &uarr;</a>
-  </footer>
-</body>
-</html>
+  <script src="js/register.js" defer></script>
+<?php include __DIR__ . '/includes/footer.php'; ?>
