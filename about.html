@@ -1,33 +1,12 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>عن النادي | نادي البرمجة الجامعي</title>
-  <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/animations.css">
-</head>
-<body>
-  <a href="#main" class="skip-link">تخطى إلى المحتوى الرئيسي</a>
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
 
-  <header id="top">
-    <a href="index.html">
-      <img src="images/logo.png" alt="شعار النادي" width="80" height="80">
-      <span>نادي البرمجة الجامعي</span>
-    </a>
+$pageTitle = 'عن النادي';
+$currentPage = 'about.php';
 
-    <nav aria-label="القائمة الرئيسية">
-      <ul>
-        <li><a href="index.html">الرئيسية</a></li>
-        <li><a href="about.html" aria-current="page">عن النادي</a></li>
-        <li><a href="workshops.html">الورشات</a></li>
-        <li><a href="register.html">التسجيل</a></li>
-        <li><a href="news.html">الأخبار</a></li>
-        <li><a href="gallery.html">المعرض</a></li>
-        <li><a href="tools.html">الأدوات</a></li>
-      </ul>
-    </nav>
-  </header>
+include __DIR__ . '/includes/header.php';
+?>
 
   <main id="main">
     <h1>عن نادي البرمجة الجامعي</h1>
@@ -56,17 +35,9 @@
       <article class="card">
         <h3>مبنى المختبرات — القاعة الرئيسية</h3>
         <p>ساعات الاستقبال: من الأحد إلى الخميس، الساعة 12:00 ظهراً حتى 4:00 عصراً.</p>
-        <p>البريد الإلكتروني: <a href="mailto:mbmmahmood09@gmail.com">mbmmahmood09@gmail.com</a>
+        <p>البريد الإلكتروني: <a href="mailto:mbmmahmood09@gmail.com">mbmmahmood09@gmail.com</a></p>
       </article>
     </section>
   </main>
 
-  <footer>
-    <address>
-      التواصل: مبنى المختبرات - <a href="mailto:mbmmahmood09@gmail.com">mbmmahmood09@gmail.com</a>
-    </address>
-    <p class="copyright"><small>&copy; نادي البرمجة الجامعي</small></p>
-    <a href="#top">العودة إلى الأعلى &uarr;</a>
-  </footer>
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>
