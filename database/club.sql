@@ -55,3 +55,10 @@ INSERT INTO workshops (slug, title, level, day_of_week, start_time, instructor, 
 ('js', 'مقدمة في جافا سكريبت', 'beginner', 'Tuesday', '16:00:00', 'م. نور الدين', 'مختبر 3', 8, 2, 30, NULL),
 ('ui', 'بناء واجهات تفاعلية', 'intermediate', 'Wednesday', '15:00:00', 'أ. هدى محمود', 'مختبر 2', 6, 2, 30, NULL),
 ('team', 'العمل الجماعي وبناء المشاريع', 'all', 'Thursday', '18:00:00', 'فريق النادي', 'القاعة الرئيسية', 5, 2, 30, NULL);
+
+CREATE TABLE admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
