@@ -1,33 +1,42 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <title>برنامج الهاكاثون</title>
-  <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/animations.css">
-</head>
-<body>
-  <table>
-    <thead>
-      <tr>
-        <th>الوقت</th>
-        <th>الفقرة</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>09:00 صباحاً</td>
-        <td>الافتتاح وتشكيل الفرق</td>
-      </tr>
-      <tr>
-        <td>10:00 صباحاً</td>
-        <td>بدء التطوير البرمجي</td>
-      </tr>
-      <tr>
-        <td>04:00 عصراً</td>
-        <td>عرض المشاريع وإعلان النتائج</td>
-      </tr>
-    </tbody>
-  </table>
-</body>
-</html>
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
+
+$pageTitle = 'برنامج الهاكاثون';
+$currentPage = 'hackathon.php';
+
+include __DIR__ . '/includes/header.php';
+?>
+
+  <main id="main">
+    <h1>برنامج الهاكاثون</h1>
+    <p>جدول الفقرات الزمنية لليوم التدريبي والمسابقة.</p>
+
+    <section>
+      <h2>الجدول الزمني</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>الوقت</th>
+            <th>الفقرة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:00 صباحاً</td>
+            <td>الافتتاح وتشكيل الفرق</td>
+          </tr>
+          <tr>
+            <td>10:00 صباحاً</td>
+            <td>بدء التطوير البرمجي</td>
+          </tr>
+          <tr>
+            <td>04:00 عصراً</td>
+            <td>عرض المشاريع وإعلان النتائج</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
