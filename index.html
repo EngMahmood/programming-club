@@ -1,40 +1,19 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>نادي البرمجة الجامعي | الرئيسية</title>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/animations.css">
-</head>
-<body>
-  <a href="#main" class="skip-link">تخطى إلى المحتوى الرئيسي</a>
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
 
-  <header id="top">
-    <a href="index.html">
-      <img src="images/logo.png" alt="شعار النادي" width="80" height="80">
-      <span>نادي البرمجة الجامعي</span>
-    </a>
+$pageTitle = 'الرئيسية';
+$currentPage = 'index.php';
 
-    <nav aria-label="القائمة الرئيسية">
-      <ul>
-        <li><a href="index.html" aria-current="page">الرئيسية</a></li>
-        <li><a href="about.html">عن النادي</a></li>
-        <li><a href="workshops.html">الورشات</a></li>
-        <li><a href="register.html">التسجيل</a></li>
-        <li><a href="news.html">الأخبار</a></li>
-        <li><a href="gallery.html">المعرض</a></li>
-        <li><a href="tools.html">الأدوات</a></li>
-      </ul>
-    </nav>
-  </header>
+include __DIR__ . '/includes/header.php';
+?>
 
   <main id="main" class="home">
     <section class="hero">
       <h1>نادي البرمجة الجامعي</h1>
       <p>نحن مجتمع طلابي يهتم بالـ <strong>برمجة</strong> و<em>التعلم العملي</em> وتطوير المشاريع.</p>
       <p>موعد اللقاء الأسبوعي في <mark>مبنى المختبرات</mark> لمناقشة الأفكار والعمل الجماعي.</p>
-      <a href="register.html" class="btn">انضم إلى النادي</a>
+      <a href="register.php" class="btn">انضم إلى النادي</a>
       <figure>
         <img src="images/workshop.jpg" alt="صورة من ورشة عمل" width="500" height="300">
         <figcaption>ورشة عمل داخل النادي</figcaption>
@@ -65,7 +44,7 @@
       <article class="card">
         <h3>أساسيات HTML و CSS</h3>
         <p>الخميس الساعة 4 عصراً<br>المكان: مبنى المختبرات</p>
-        <a href="workshops.html">جدول الورشات</a>
+        <a href="workshops.php">جدول الورشات</a>
       </article>
     </section>
 
@@ -74,17 +53,9 @@
       <article class="card">
         <h3>ختام الهاكاثون الطلابي</h3>
         <p>اختُتمت فعاليات الهاكاثون بعرض المشاريع البرمجية للفرق المشاركة.</p>
-        <a href="news.html">تفاصيل الأخبار</a>
+        <a href="news.php">تفاصيل الأخبار</a>
       </article>
     </section>
   </main>
 
-  <footer>
-    <address>
-      التواصل: مبنى المختبرات - <a href="mailto:mbmmahmood09@gmail.com">mbmmahmood09@gmail.com</a>
-    </address>
-    <p class="copyright"><small>&copy; نادي البرمجة الجامعي</small></p>
-    <a href="#top">العودة إلى الأعلى &uarr;</a>
-  </footer>
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>
