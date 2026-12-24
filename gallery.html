@@ -1,33 +1,45 @@
+<?php
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
+
+$pageTitle = 'معرض الصور';
+$currentPage = 'gallery.php';
+?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>معرض الصور | نادي البرمجة الجامعي</title>
+  <title><?= e($pageTitle) ?> | <?= e(CLUB_NAME) ?></title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
   <link rel="stylesheet" href="css/gallery.css">
+  <script src="js/main.js" defer></script>
 </head>
 <body class="bg-light">
 
   <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
     <div class="container">
-      <a class="navbar-brand fw-bold" href="index.html">نادي البرمجة الجامعي</a>
+      <a class="navbar-brand fw-bold" href="index.php"><?= e(CLUB_NAME) ?></a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#galleryNav" aria-controls="galleryNav" aria-expanded="false" aria-label="تبديل القائمة">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="galleryNav">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item"><a class="nav-link" href="index.html">الرئيسية</a></li>
-          <li class="nav-item"><a class="nav-link" href="about.html">عن النادي</a></li>
-          <li class="nav-item"><a class="nav-link" href="workshops.html">الورشات</a></li>
-          <li class="nav-item"><a class="nav-link" href="news.html">الأخبار</a></li>
-          <li class="nav-item"><a class="nav-link active" aria-current="page" href="gallery.html">المعرض</a></li>
-          <li class="nav-item"><a class="nav-link" href="register.html">التسجيل</a></li>
-         <li class="nav-item"><a class="nav-link" href="tools.html">الأدوات</a></li>
+          <?php foreach ($navLinks as $file => $label): ?>
+            <li class="nav-item">
+              <a class="nav-link<?= $currentPage === $file ? ' active' : '' ?>"<?= $currentPage === $file ? ' aria-current="page"' : '' ?> href="<?= e($file) ?>"><?= e($label) ?></a>
+            </li>
+          <?php endforeach; ?>
         </ul>
-        <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#sharePhotoModal">
-          شارك صورك
-        </button>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" id="theme-toggle" class="btn btn-outline-light btn-sm" aria-pressed="false" aria-label="تبديل الوضع الداكن">
+            <span class="icon-moon">🌙</span>
+            <span class="icon-sun">☀️</span>
+          </button>
+          <button type="button" class="btn btn-warning btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#sharePhotoModal">
+            شارك صورك
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -202,8 +214,8 @@
 
   <footer class="bg-dark text-light py-4">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-      <small>&copy; 2026 نادي البرمجة الجامعي. جميع الحقوق محفوظة.</small>
-      <a href="index.html" class="text-warning text-decoration-none small">العودة إلى الرئيسية</a>
+      <small>&copy; <?= date('Y') ?> <?= e(CLUB_NAME) ?>. جميع الحقوق محفوظة.</small>
+      <a href="index.php" class="text-warning text-decoration-none small">العودة إلى الرئيسية</a>
     </div>
   </footer>
 
