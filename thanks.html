@@ -1,49 +1,103 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تم استلام الطلب | نادي البرمجة الجامعي</title>
-  <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/animations.css">
-</head>
-<body>
-  <header id="top">
-    <a href="index.html">
-      <img src="images/logo.png" alt="شعار النادي" width="80" height="80">
-      <span>نادي البرمجة الجامعي</span>
-    </a>
+<?php
+session_start();
 
-    <nav aria-label="القائمة الرئيسية">
-      <ul>
-        <li><a href="index.html">الرئيسية</a></li>
-        <li><a href="about.html">عن النادي</a></li>
-        <li><a href="workshops.html">الورشات</a></li>
-        <li><a href="register.html">التسجيل</a></li>
-        <li><a href="news.html">الأخبار</a></li>
-        <li><a href="gallery.html">المعرض</a></li> 
-        <li><a href="tools.html">الأدوات</a></li>
-      </ul>
-    </nav>
-  </header>
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/config/db.php';
+
+if (empty($_SESSION['member_id'])) {
+    header('Location: register.php');
+    exit;
+}
+
+$memberId = (int) $_SESSION['member_id'];
+
+$stmt = $pdo->prepare('SELECT * FROM members WHERE id = ?');
+$stmt->execute([$memberId]);
+$member = $stmt->fetch();
+
+if (!$member) {
+    header('Location: register.php');
+    exit;
+}
+
+$wStmt = $pdo->prepare('
+    SELECT w.title, w.hours, w.sessions
+    FROM registrations r
+    INNER JOIN workshops w ON r.workshop_id = w.id
+    WHERE r.member_id = ?
+    ORDER BY w.id
+');
+$wStmt->execute([$memberId]);
+$memberWorkshops = $wStmt->fetchAll();
+
+$totalHours = 0;
+foreach ($memberWorkshops as $w) {
+    $totalHours += (int) $w['hours'] * (int) $w['sessions'];
+}
+
+$firstName = explode(' ', trim($member['full_name']))[0] ?? $member['full_name'];
+
+$pageTitle = 'أهلاً بك';
+$currentPage = 'welcome.php';
+
+include __DIR__ . '/includes/header.php';
+?>
 
   <main id="main">
     <section>
-      <h1>شكراً لتسجيلك في نادي البرمجة الجامعي!</h1>
-      <p>تم استلام بياناتك بنجاح، وسنتواصل معك عبر البريد الإلكتروني قريباً.</p>
+      <h1>أهلاً بك يا <?= e($firstName) ?>!</h1>
+      <p>تم تسجيل طلبك في نادي البرمجة الجامعي وحفظه بنجاح.</p>
+
+      <?php if (!empty($member['avatar'])): ?>
+        <figure>
+          <img src="<?= e($member['avatar']) ?>" alt="صورة العضو <?= e($member['full_name']) ?>" width="140" height="140">
+        </figure>
+      <?php endif; ?>
+
+      <table>
+        <tbody>
+          <tr>
+            <th>الاسم الكامل</th>
+            <td><?= e($member['full_name']) ?></td>
+          </tr>
+          <tr>
+            <th>الرقم الجامعي</th>
+            <td><?= e($member['student_id']) ?></td>
+          </tr>
+          <tr>
+            <th>البريد الإلكتروني</th>
+            <td><?= e($member['email']) ?></td>
+          </tr>
+          <tr>
+            <th>التخصص</th>
+            <td><?= e($member['major']) ?></td>
+          </tr>
+          <tr>
+            <th>السنة الدراسية</th>
+            <td><?= e((string) $member['year']) ?></td>
+          </tr>
+          <tr>
+            <th>مجموع ساعات الورشات</th>
+            <td><?= e((string) $totalHours) ?> ساعة</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <?php if (!empty($memberWorkshops)): ?>
+        <h2>الورشات المسجل بها</h2>
+        <ul>
+          <?php foreach ($memberWorkshops as $w): ?>
+            <li><?= e($w['title']) ?> (<?= e((string) ($w['hours'] * $w['sessions'])) ?> ساعة)</li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+
       <p>
-        <a href="workshops.html" class="btn">تصفح جدول الورشات</a>
-        <a href="register.html">العودة إلى الاستمارة</a>
+        <a href="workshops.php" class="btn">تصفح جدول الورشات</a>
+        <a href="register.php">العودة إلى الاستمارة</a>
       </p>
     </section>
   </main>
 
-  <footer>
-    <address>
-      التواصل: مبنى المختبرات - <a href="mailto:mbmmahmood09@gmail.com">mbmmahmood09@gmail.com</a>
-    </address>
-    <p class="copyright"><small>&copy; نادي البرمجة الجامعي</small></p>
-    <a href="#top">العودة إلى الأعلى &uarr;</a>
-  </footer>
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>
